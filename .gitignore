@@ -1,0 +1,18 @@
+__pycache__/
+*.py[cod]
+
+# Local secrets and session state
+.env
+*.session
+*.session-journal
+session_login_qr.png
+
+# Runtime data
+news_data/
+*.sqlite3
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

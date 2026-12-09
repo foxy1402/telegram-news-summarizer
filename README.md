@@ -45,17 +45,40 @@ services:
       - ./news_data:/news_data
 ```
 
-## Generate TELEGRAM_USER_SESSION_STRING (Python 3.14-safe)
+## Get Telegram API credentials and session string
 
-Run this command in terminal:
+Prerequisites on your PC:
+- Python installed (Python 3.10+ recommended).
+- Project dependencies installed:
 
 ```bash
-python -c "import asyncio; asyncio.set_event_loop(asyncio.new_event_loop()); from pyrogram import Client; api_id=int(input('TELEGRAM_API_ID: ').strip()); api_hash=input('TELEGRAM_API_HASH: ').strip(); app=Client('session_maker', api_id=api_id, api_hash=api_hash); app.start(); print('\nTELEGRAM_USER_SESSION_STRING=' + app.export_session_string()); app.stop()"
+python -m pip install -r requirements.txt
 ```
 
-After it prints your session string, remove local temporary session files if created:
+1. Go to [https://my.telegram.org/](https://my.telegram.org/) and sign in with the Telegram account you want to use as the reader account.
+2. Open `API development tools`.
+3. Create an app (any app title/short name is fine).
+4. Copy values into your `.env`:
+   - `TELEGRAM_API_ID=`
+   - `TELEGRAM_API_HASH=`
+5. Link the reader account with a QR code (Telegram no longer sends login codes to third-party clients, so QR login is the way in):
+
+```bash
+python scripts/generate_user_session.py
+```
+
+6. Enter the same `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` when prompted, then scan the QR code that is printed with the reader account's app: **Telegram → Settings → Devices → Link Desktop Device**. The QR is also written to `session_login_qr.png` and opens automatically on Windows/macOS/Linux desktops. If the account has two-step verification, the script asks for that password.
+7. Copy the printed output to `.env` (and to your deploy secrets):
+   - `TELEGRAM_USER_SESSION_STRING=...`
+
+The script verifies the new string with a throwaway in-memory client before printing it, so a printed string is a working one. If `session_maker.session` already exists in the folder and still works, the script re-exports its string instead of asking you to scan again; pass `--fresh` to delete that file and link again.
+
+Run this on your own PC. The container never logs in interactively, it only consumes `TELEGRAM_USER_SESSION_STRING`.
+
+Optional cleanup after generation (these files are created in the folder you ran the script from):
 - `session_maker.session`
 - `session_maker.session-journal`
+- `session_login_qr.png`
 
 ## Required env vars
 
